@@ -98,8 +98,8 @@ menu button:hover{background:var(--soft)}
   #list{flex:1;min-height:0;display:flex;flex-direction:column}
   .tw{flex:0 1 auto;min-height:0;overflow:auto}
   table.led th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
-  /* 項目名は全部まん中。社員番号・性別・血液型・健康保険は中身もまん中（iller 12/15） */
-  table.led th{text-align:center}
+  /* 社員番号・性別・血液型・健康保険は、項目名も中身もまん中。ほかの列は項目名も中身も左（iller 12/15） */
+  table.led th[data-sort="no"],table.led th[data-sort="sex"],table.led th[data-sort="blood"],table.led th[data-sort="kenpo"]{text-align:center}
   table.led th .ar:empty{display:none}
   table.led th .kgh{margin-left:0}
   table.led td[data-l="社員番号"],table.led td[data-l="性別"],table.led td[data-l="血液型"],table.led td[data-l="健康保険"]{text-align:center}
