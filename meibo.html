@@ -10,7 +10,7 @@
   名簿（2026-12-14、iller「個人に紐づいた情報を全部入れた名簿にしたい」「PW と同じようにクリックでコピー」）。「台帳」（daicho.html）の 3 つ目のタブ。
   ・鍵は PW のタブと同じ＝端末の localStorage の dai_k（GAS に入る台帳の鍵）と dai_dk（中身を暗号にする鍵）。このファイルに鍵は無い。
   ・データは業務管理のシート meibo_vault に「暗号にした文字列」で入る（GAS dept=pw&vault=meibo、Code.gs v163）。シートを開いても中身は読めない。
-  ・並びは 部署（統括・企画制作部・生産部・総務部、部署なしは一番下）→ 社員番号。部署は編集の窓で選ぶ（表には出さない）。
+  ・並びは社員番号順（番号なしは一番下）。部署は編集の窓で選ぶ（表には出さない。検索には当たる）。
   ・項目＝氏名・フリガナ・社員番号・性別・入社・生年月日・住所・電話・血液型・緊急連絡先・基礎年金番号・雇用保険・健康保険・扶養家族。
   ・マイナンバーは入れない（扱える人・目的・保管が法律で決まっている）。
   ・どの項目も、押すとその文字だけコピーする。指で触る端末では、電話番号は発信のリンクになる。
@@ -129,7 +129,7 @@ menu button:hover{background:var(--soft)}
   <div class="row"><label>氏名</label><input id="edName"></div>
   <div class="row"><label>フリガナ</label><input id="edKana"></div>
   <div class="row"><label>社員番号</label><div class="two"><input id="edNo" spellcheck="false"><select id="edSex" aria-label="性別"><option value="">性別</option><option>男</option><option>女</option></select></div></div>
-  <div class="row"><label>部署</label><select id="edDept"><option value=""></option><option>統括</option><option>企画制作部</option><option>生産部</option><option>総務部</option></select></div>
+  <div class="row"><label>部署</label><select id="edDept"><option value=""></option><option>企画制作部</option><option>生産部</option><option>総務部</option></select></div>
   <div class="row"><label>入社</label><input type="date" id="edJoin"></div>
   <div class="row"><label>生年月日</label><div class="two"><input type="date" id="edBirth"><select id="edBlood" aria-label="血液型"><option value="">血液型</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div></div>
   <div class="row"><label>郵便番号</label><input id="edZip" spellcheck="false"></div>
@@ -236,11 +236,9 @@ function norm(p){
     updated:S(p.updated)};
 }
 const nameKey=s=>S(s).replace(/[\s　]/g,'');
-// いつもの並び＝部署（統括・企画制作部・生産部・総務部。部署なしは一番下）→ 社員番号（iller 12/14）
-const DEPTS=['統括','企画制作部','生産部','総務部'];
-const dOrd=p=>{const i=DEPTS.indexOf(p.dept);return i<0?99:i};
+// いつもの並び＝社員番号順（番号なしは一番下）。iller 12/14「やっぱ入社番号順にして」
 const noNum=p=>{const n=parseInt(p.no,10);return isNaN(n)?1e9:n};
-const baseOrder=(x,y)=>dOrd(x.p)-dOrd(y.p)||noNum(x.p)-noNum(y.p)||x.i-y.i;
+const baseOrder=(x,y)=>noNum(x.p)-noNum(y.p)||x.i-y.i;
 // 日付を yyyy-mm-dd に（2024/3/1・2024年3月1日・S55.4.1・昭和55年4月1日）。読めなければ空
 function toYmd(s){
   s=S(s).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));if(!s)return '';
