@@ -320,7 +320,7 @@ function render(){
   let h='<div class="tw"><table class="led"><thead><tr>'+COLS.map(c=>c[0]?`<th data-sort="${c[0]}">${c[1]}<span class="ar">${sort.col===c[0]?(sort.asc?'▲':'▼'):''}</span></th>`:`<th class="nosort${c[1]==='緊急連絡先'?' emg':''}">${c[1]}</th>`).join('')+'<th class="nosort"></th></tr></thead><tbody>';
   hit.forEach(({p})=>{
     const yj=years(p.join), yb=years(p.birth);
-    const emg=p.emg.map(x=>(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'緊急連絡先の氏名')+(x.n&&x.t?' ':'')+telH(x.t,'緊急連絡先の電話')).join('<br>');
+    const emg=p.emg.map(x=>telH(x.t,'緊急連絡先の電話')+(x.t&&(x.r||x.n)?' &nbsp;':'')+(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'緊急連絡先の氏名')).join('<br>');   // 電話番号が先（iller 12/14）
     const fuyo=p.fuyo.map(x=>(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'扶養家族の氏名')+(x.b?' '+cp(ymd(x.b),'扶養家族の生年月日')+(years(x.b)!=null?` <span class="sub">${years(x.b)} 歳</span>`:''):'')).join('<br>');
     h+=`<tr data-id="${esc(p.id)}">`
       +`<td data-l="社員番号">${cp(p.no,'社員番号',true)}</td>`
