@@ -10,6 +10,7 @@
   名簿（2026-12-14、iller「個人に紐づいた情報を全部入れた名簿にしたい」「PW と同じようにクリックでコピー」）。「台帳」（daicho.html）の 3 つ目のタブ。
   ・鍵は PW のタブと同じ＝端末の localStorage の dai_k（GAS に入る台帳の鍵）と dai_dk（中身を暗号にする鍵）。このファイルに鍵は無い。
   ・データは業務管理のシート meibo_vault に「暗号にした文字列」で入る（GAS dept=pw&vault=meibo、Code.gs v163）。シートを開いても中身は読めない。
+  ・並びは 部署（企画制作部・生産部・総務部、部署なしは先頭）→ 社員番号。部署は編集の窓で選ぶ（表には出さない）。
   ・項目＝氏名・フリガナ・社員番号・性別・入社・生年月日・住所・電話・血液型・緊急連絡先・基礎年金番号・雇用保険・健康保険・扶養家族。
   ・マイナンバーは入れない（扱える人・目的・保管が法律で決まっている）。
   ・どの項目も、押すとその文字だけコピーする。指で触る端末では、電話番号は発信のリンクになる。
@@ -128,6 +129,7 @@ menu button:hover{background:var(--soft)}
   <div class="row"><label>氏名</label><input id="edName"></div>
   <div class="row"><label>フリガナ</label><input id="edKana"></div>
   <div class="row"><label>社員番号</label><div class="two"><input id="edNo" spellcheck="false"><select id="edSex" aria-label="性別"><option value="">性別</option><option>男</option><option>女</option></select></div></div>
+  <div class="row"><label>部署</label><select id="edDept"><option value=""></option><option>企画制作部</option><option>生産部</option><option>総務部</option></select></div>
   <div class="row"><label>入社</label><input type="date" id="edJoin"></div>
   <div class="row"><label>生年月日</label><div class="two"><input type="date" id="edBirth"><select id="edBlood" aria-label="血液型"><option value="">血液型</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div></div>
   <div class="row"><label>郵便番号</label><input id="edZip" spellcheck="false"></div>
@@ -226,7 +228,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const S=v=>String(v??'').trim();
 function norm(p){
   p=p||{};
-  return {id:S(p.id)||uid(),name:S(p.name),kana:S(p.kana),no:S(p.no),sex:S(p.sex),join:S(p.join),birth:S(p.birth),zip:S(p.zip),addr:S(p.addr),
+  return {id:S(p.id)||uid(),name:S(p.name),kana:S(p.kana),no:S(p.no),dept:S(p.dept),sex:S(p.sex),join:S(p.join),birth:S(p.birth),zip:S(p.zip),addr:S(p.addr),
     tel:(Array.isArray(p.tel)?p.tel:[p.tel]).map(S).filter(Boolean),blood:S(p.blood),
     emg:(Array.isArray(p.emg)?p.emg:[]).map(x=>({r:S(x&&x.r),n:S(x&&x.n),t:S(x&&x.t)})).filter(x=>x.r||x.n||x.t),
     nenkin:S(p.nenkin),koyo:S(p.koyo),kenpo:S(p.kenpo),
@@ -234,6 +236,10 @@ function norm(p){
     updated:S(p.updated)};
 }
 const nameKey=s=>S(s).replace(/[\s　]/g,'');
+// いつもの並び＝部署（企画制作部・生産部・総務部。部署なしは先頭）→ 社員番号（iller 12/14）
+const DEPTS=['企画制作部','生産部','総務部'];
+const noNum=p=>{const n=parseInt(p.no,10);return isNaN(n)?1e9:n};
+const baseOrder=(x,y)=>DEPTS.indexOf(x.p.dept)-DEPTS.indexOf(y.p.dept)||noNum(x.p)-noNum(y.p)||x.i-y.i;
 // 日付を yyyy-mm-dd に（2024/3/1・2024年3月1日・S55.4.1・昭和55年4月1日）。読めなければ空
 function toYmd(s){
   s=S(s).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));if(!s)return '';
@@ -298,12 +304,13 @@ const COLS=[['name','氏名'],['no','社員番号'],['sex','性別'],['join','�
 // 押すとコピーする札。v＝コピーする文字、l＝「○○ をコピーしました」の名前
 const cp=(v,l,mono)=>v?`<span class="cp${mono?' mono':''}" data-v="${esc(v)}" data-n="${esc(l)}">${esc(v)}</span>`:'';
 const telH=(t,l)=>!t?'':TOUCH?`<a class="tel" href="tel:${esc(t.replace(/[^0-9+]/g,''))}">${esc(t)}</a>`:cp(t,l,true);
-function hay(p){return [p.name,p.kana,p.no,p.sex,p.join,ymd(p.join),p.birth,ymd(p.birth),p.zip,p.addr,p.tel.join(' '),p.blood,p.emg.map(x=>x.r+x.n+x.t).join(' '),p.nenkin,p.koyo,p.kenpo,p.fuyo.map(x=>x.r+x.n+x.b+ymd(x.b)).join(' ')].join(' ').toLowerCase()}
+function hay(p){return [p.name,p.kana,p.no,p.dept,p.sex,p.join,ymd(p.join),p.birth,ymd(p.birth),p.zip,p.addr,p.tel.join(' '),p.blood,p.emg.map(x=>x.r+x.n+x.t).join(' '),p.nenkin,p.koyo,p.kenpo,p.fuyo.map(x=>x.r+x.n+x.b+ymd(x.b)).join(' ')].join(' ').toLowerCase()}
 function render(){
   const q=filter.q.trim().toLowerCase(), qs=q.replace(/[\s　-]/g,'');
   const hit=items.map((p,i)=>({p,i})).filter(({p})=>{if(!q)return true;const h=hay(p);return h.includes(q)||h.replace(/[\s　-]/g,'').includes(qs)});
   if(!hit.length){$('list').innerHTML=`<div class="empty">${items.length?'見つかりません':'まだ何もありません'}</div>`;return}
-  if(sort.col){const kf=p=>sort.col==='name'?(p.kana||p.name):sort.col==='no'?p.no.padStart(8,'0'):String(p[sort.col]||'');
+  if(!sort.col)hit.sort(baseOrder);
+  else{const kf=p=>sort.col==='name'?(p.kana||p.name):sort.col==='no'?(p.no?p.no.padStart(8,'0'):''):String(p[sort.col]||'');
     hit.sort((x,y)=>{const a=kf(x.p),b=kf(y.p);if(!a!==!b)return a?-1:1;const c=a.localeCompare(b,'ja')||x.i-y.i;return sort.asc?c:-c})}
   let h='<div class="tw"><table class="led"><thead><tr>'+COLS.map(c=>c[0]?`<th data-sort="${c[0]}">${c[1]}<span class="ar">${sort.col===c[0]?(sort.asc?'▲':'▼'):''}</span></th>`:`<th class="nosort">${c[1]}</th>`).join('')+'<th class="nosort"></th></tr></thead><tbody>';
   hit.forEach(({p})=>{
@@ -354,7 +361,7 @@ function subRow(kind,x){
 const readSub=(box)=>[...box.children].map(d=>{const o={};d.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.value.trim());return o});
 function openEdit(it){
   editing=it||null;const p=it||norm({});$('edTitle').textContent=it?'編集':'追加';
-  $('edName').value=p.name;$('edKana').value=p.kana;$('edNo').value=p.no;$('edSex').value=p.sex;$('edJoin').value=p.join;$('edBirth').value=p.birth;$('edBlood').value=p.blood;
+  $('edName').value=p.name;$('edKana').value=p.kana;$('edNo').value=p.no;$('edDept').value=p.dept;$('edSex').value=p.sex;$('edJoin').value=p.join;$('edBirth').value=p.birth;$('edBlood').value=p.blood;
   $('edZip').value=p.zip;$('edAddr').value=p.addr;$('edTel').value=p.tel.join('\n');$('edNenkin').value=p.nenkin;$('edKoyo').value=p.koyo;$('edKenpo').value=p.kenpo;
   $('edEmg').innerHTML='';(p.emg.length?p.emg:[{}]).forEach(x=>$('edEmg').appendChild(subRow('emg',x)));
   $('edFuyo').innerHTML='';p.fuyo.forEach(x=>$('edFuyo').appendChild(subRow('fuyo',x)));
@@ -367,7 +374,7 @@ $('edEmgAdd').onclick=()=>$('edEmg').appendChild(subRow('emg'));
 $('edFuyoAdd').onclick=()=>$('edFuyo').appendChild(subRow('fuyo'));
 $('dlgEdit').querySelector('form').onsubmit=async e=>{
   e.preventDefault();
-  const v=norm({id:editing?editing.id:uid(),name:$('edName').value,kana:$('edKana').value,no:$('edNo').value,sex:$('edSex').value,join:$('edJoin').value,birth:$('edBirth').value,blood:$('edBlood').value,
+  const v=norm({id:editing?editing.id:uid(),name:$('edName').value,kana:$('edKana').value,no:$('edNo').value,dept:$('edDept').value,sex:$('edSex').value,join:$('edJoin').value,birth:$('edBirth').value,blood:$('edBlood').value,
     zip:$('edZip').value,addr:$('edAddr').value,tel:$('edTel').value.split(/\n/),emg:readSub($('edEmg')),nenkin:$('edNenkin').value,koyo:$('edKoyo').value,kenpo:$('edKenpo').value,fuyo:readSub($('edFuyo')),updated:today()});
   if(!v.name){toast('氏名を入れてください');return}
   const op=editing?{t:'edit',item:v}:{t:'add',item:v};
@@ -382,15 +389,15 @@ $('menu').onclick=e=>{const a=e.target.closest('[data-act]');if(!a)return;if(!lo
 function exportCsv(){
   if(!confirm('名簿を CSV に書き出します。個人の情報がそのまま読めるファイルになります。続けますか？'))return;
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['氏名','フリガナ','社員番号','性別','入社','生年月日','郵便番号','住所','電話','血液型','緊急連絡先','基礎年金番号','雇用保険','健康保険','扶養家族','更新日'],
-    ...items.map(p=>[p.name,p.kana,p.no,p.sex,ymd(p.join),ymd(p.birth),p.zip,p.addr,p.tel.join('\n'),p.blood,p.emg.map(x=>[x.r,x.n,x.t].filter(Boolean).join(' ')).join('\n'),p.nenkin,p.koyo,p.kenpo,p.fuyo.map(x=>[x.r,x.n,ymd(x.b)].filter(Boolean).join(' ')).join('\n'),p.updated])];
+  const rows=[['氏名','フリガナ','社員番号','部署','性別','入社','生年月日','郵便番号','住所','電話','血液型','緊急連絡先','基礎年金番号','雇用保険','健康保険','扶養家族','更新日'],
+    ...items.map(p=>[p.name,p.kana,p.no,p.dept,p.sex,ymd(p.join),ymd(p.birth),p.zip,p.addr,p.tel.join('\n'),p.blood,p.emg.map(x=>[x.r,x.n,x.t].filter(Boolean).join(' ')).join('\n'),p.nenkin,p.koyo,p.kenpo,p.fuyo.map(x=>[x.r,x.n,ymd(x.b)].filter(Boolean).join(' ')).join('\n'),p.updated])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
   a.download='名簿.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 // ---- 取り込み（Excel の貼り付け、または 緊急連絡先.html のファイル）----
-const FIELDS=[['','使わない'],['name','氏名'],['kana','フリガナ'],['no','社員番号'],['sex','性別'],['join','入社'],['birth','生年月日'],['zip','郵便番号'],['addr','住所'],['tel','電話'],['blood','血液型'],['nenkin','基礎年金番号'],['koyo','雇用保険'],['kenpo','健康保険']];
-const GUESS=[['kana',/フリガナ|ふりがな|カナ|かな|ヨミ|読み/i],['no',/社員番号|従業員番号|社員コード|従業員コード|社員no|^no\.?$|^番号$/i],['sex',/性別/],['join',/入社|雇入|採用/],['birth',/生年月日|誕生/],['zip',/郵便|〒/],['addr',/住所/],['tel',/電話|携帯|tel/i],['blood',/血液/],['nenkin',/年金/],['koyo',/雇用保険|被保険者番号/],['kenpo',/健康保険|健保|記号/],['name',/氏名|名前|社員名|従業員名/]];
+const FIELDS=[['','使わない'],['name','氏名'],['kana','フリガナ'],['no','社員番号'],['dept','部署'],['sex','性別'],['join','入社'],['birth','生年月日'],['zip','郵便番号'],['addr','住所'],['tel','電話'],['blood','血液型'],['nenkin','基礎年金番号'],['koyo','雇用保険'],['kenpo','健康保険']];
+const GUESS=[['kana',/フリガナ|ふりがな|カナ|かな|ヨミ|読み/i],['no',/社員番号|従業員番号|社員コード|従業員コード|社員no|^no\.?$|^番号$/i],['dept',/部署|所属/],['sex',/性別/],['join',/入社|雇入|採用/],['birth',/生年月日|誕生/],['zip',/郵便|〒/],['addr',/住所/],['tel',/電話|携帯|tel/i],['blood',/血液/],['nenkin',/年金/],['koyo',/雇用保険|被保険者番号/],['kenpo',/健康保険|健保|記号/],['name',/氏名|名前|社員名|従業員名/]];
 let imp=null;
 function parseTsv(t){ // Excel の貼り付け：タブ区切り、マス内の改行は "…" で囲まれる
   const rows=[];let row=[],cell='',inQ=false;
