@@ -9,8 +9,9 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<!-- 台帳（2026-11-13、iller「PWとケータイを独立させたい」）。PW と 社用携帯 の 2 つだけ。秘書・経営とは別のページ、鍵も別。
+<!-- 台帳（2026-11-13、iller「PWとケータイを独立させたい」）。PW・社用携帯・名簿（2026-12-14）。秘書・経営とは別のページ、鍵も別。
      PW＝pw.html（業務管理の GAS dept=pw、台帳の鍵 dai_k と暗号の鍵 dai_dk）。携帯＝keitai.html（秘書の GAS、合言葉 sec_k）。
+     名簿＝meibo.html（業務管理の GAS dept=pw&vault=meibo、鍵は PW と同じ）。
      鍵は ?lk=（台帳の鍵）?ld=（PW の暗号の鍵）?k=（合言葉）で一度だけ受け取り、端末の localStorage に置く。受け取ったら URL から消す。
      このファイルに鍵は無い。使うのは iller・社長・遠藤未来。 -->
 <style>
@@ -24,22 +25,23 @@ header .tabs button.on{background:#d4d4d9;color:#111}
 </style>
 </head>
 <body>
-<header><nav class="tabs" id="tabs"><button class="on" data-t="pw" onclick="showTab('pw')">PW</button><button data-t="tel" onclick="showTab('tel')">携帯</button></nav></header>
-<iframe id="fr_pw" class="fr off" title="PW"></iframe>
+<header><nav class="tabs" id="tabs"><button class="on" data-t="mei" onclick="showTab('mei')">名簿</button><button data-t="tel" onclick="showTab('tel')">携帯</button><button data-t="pw" onclick="showTab('pw')">PW</button></nav></header>
+<iframe id="fr_mei" class="fr off" title="名簿"></iframe>
 <iframe id="fr_tel" class="fr off" title="社用携帯"></iframe>
+<iframe id="fr_pw" class="fr off" title="PW"></iframe>
 <script>
 try{ var _q=new URLSearchParams(location.search), _lk=_q.get('lk'), _ld=_q.get('ld'), _k=_q.get('k');
   if(_lk) localStorage.setItem('dai_k',_lk); if(_ld) localStorage.setItem('dai_dk',_ld); if(_k) localStorage.setItem('sec_k',_k);
   if(_lk||_ld||_k){ _q.delete('lk'); _q.delete('ld'); _q.delete('k'); history.replaceState(null,'',location.pathname+(_q.toString()?'?'+_q.toString():'')); }
 }catch(e){}
-var SRC={pw:'pw.html',tel:'keitai.html'};
+var SRC={pw:'pw.html',tel:'keitai.html',mei:'meibo.html'};
 function showTab(t){
-  if(!SRC[t]) t='pw';
+  if(!SRC[t]) t='mei';
   document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
   Object.keys(SRC).forEach(function(n){var f=document.getElementById('fr_'+n); f.classList.toggle('off',t!==n); if(t===n&&!f.src) f.src=SRC[n]+'?v='+Date.now();});
   try{localStorage.setItem('dai_tab',t)}catch(e){}
 }
-var _t='pw'; try{_t=localStorage.getItem('dai_tab')||'pw'}catch(e){}
+var _t='mei'; try{_t=localStorage.getItem('dai_tab')||'mei'}catch(e){}
 showTab(_t);
 </script>
 </body>
