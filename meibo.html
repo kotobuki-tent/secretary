@@ -309,7 +309,7 @@ const COLS=[['no','社員番号'],['name','氏名'],['sex','性別'],['blood','�
 // 押すとコピーする札。v＝コピーする文字、l＝「○○ をコピーしました」の名前
 const cp=(v,l,mono)=>v?`<span class="cp${mono?' mono':''}" data-v="${esc(v)}" data-n="${esc(l)}">${esc(v)}</span>`:'';
 // 健康保険は「記号 番号」（例：東こいね 66）。空白で分かれていれば、記号と番号を別々にコピーできるように出す
-const kenpoH=v=>{const a=S(v).split(/[\s　]+/);return a.length===2?cp(a[0],'健康保険の記号')+' '+cp(a[1],'健康保険の番号',true):cp(v,'健康保険の番号',true)};
+const kenpoH=v=>{const a=S(v).split(/[\s　]+/);return a.length===2?'<span class="sub">'+cp(a[0],'健康保険の記号')+'</span> '+cp(a[1],'健康保険の番号',true):cp(v,'健康保険の番号',true)};
 const telH=(t,l)=>!t?'':TOUCH?`<a class="tel" href="tel:${esc(t.replace(/[^0-9+]/g,''))}">${esc(t)}</a>`:cp(t,l,true);
 function hay(p){return [p.name,p.kana,p.no,p.dept,p.sex,p.join,ymd(p.join),p.birth,ymd(p.birth),p.zip,p.addr,p.tel.join(' '),p.blood,p.emg.map(x=>x.r+x.n+x.t).join(' '),p.nenkin,p.koyo,p.kenpo,p.fuyo.map(x=>x.r+x.n+x.b+ymd(x.b)).join(' ')].join(' ').toLowerCase()}
 function render(){
