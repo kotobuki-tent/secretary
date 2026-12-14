@@ -323,17 +323,17 @@ function render(){
   hit.forEach(({p})=>{
     const yj=years(p.join), yb=years(p.birth);
     const emg=p.emg.map(x=>telH(x.t,'緊急連絡先の電話')+(x.t&&(x.r||x.n)?' &nbsp;':'')+(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'緊急連絡先の氏名')).join('<br>');   // 電話番号が先（iller 12/14）
-    const fuyo=p.fuyo.map(x=>(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'扶養家族の氏名')+(x.b?' '+cp(ymd(x.b),'扶養家族の生年月日')+(years(x.b)!=null?` <span class="sub">${years(x.b)} 歳</span>`:''):'')).join('<br>');
+    const fuyo=p.fuyo.map(x=>(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'扶養家族の氏名')+(x.b?' '+cp(ymd(x.b),'扶養家族の生年月日',true)+(years(x.b)!=null?` <span class="sub">${years(x.b)} 歳</span>`:''):'')).join('<br>');
     h+=`<tr data-id="${esc(p.id)}">`
       +`<td data-l="社員番号">${cp(p.no,'社員番号',true)}</td>`
       +`<td class="nm">${cp(p.name,'氏名')}${p.kana?'<br><span class="sub">'+cp(p.kana,'フリガナ')+'</span>':''}</td>`
       +`<td data-l="性別">${cp(p.sex,'性別')}</td>`
       +`<td data-l="血液型">${cp(p.blood,'血液型')}</td>`
-      +`<td data-l="生年月日">${cp(ymd(p.birth),'生年月日')}${yb!=null?` <span class="sub">${yb} 歳</span>`:''}</td>`
+      +`<td data-l="生年月日">${cp(ymd(p.birth),'生年月日',true)}${yb!=null?` <span class="sub">${yb} 歳</span>`:''}</td>`
       +`<td data-l="緊急連絡先">${emg}</td>`
       +`<td class="wr" data-l="住所">${p.zip?'<span class="sub">〒</span>'+cp(p.zip,'郵便番号',true)+' ':''}${cp(p.addr,'住所')}</td>`
       +`<td data-l="電話">${p.tel.map(t=>telH(t,'電話')).join('<br>')}</td>`
-      +`<td data-l="入社">${cp(ymd(p.join),'入社')}${yj!=null?` <span class="sub">${yj<1?'1 年未満':yj+' 年'}</span>`:''}</td>`
+      +`<td data-l="入社">${cp(ymd(p.join),'入社',true)}${yj!=null?` <span class="sub">${yj<1?'1 年未満':yj+' 年'}</span>`:''}</td>`
       +`<td data-l="基礎年金番号">${cp(p.nenkin,'基礎年金番号',true)}</td>`
       +`<td data-l="雇用保険">${cp(p.koyo,'雇用保険の番号',true)}</td>`
       +`<td data-l="健康保険">${kenpoH(p.kenpo)}</td>`
