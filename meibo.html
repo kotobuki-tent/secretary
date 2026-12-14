@@ -58,6 +58,7 @@ table.led tr:hover td[data-l="緊急連絡先"]{background:#fae8e8}
 .cp{cursor:pointer;padding:2px 5px;margin:-2px -5px;border-radius:3px;display:inline-block}
 .cp.mono{font-family:var(--mono);font-size:13px}
 .cp:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.kg.same{display:none}
 a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim)}
 a.ed{color:#2b6;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 a.ed:hover{text-decoration:underline}
@@ -101,6 +102,7 @@ menu button:hover{background:var(--soft)}
   table.led thead{display:none}
   table.led tr{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;padding:6px 0;display:flex;flex-direction:column}
   table.led td.nm{order:-1}
+  .kg.same{display:inline}
   table.led td{border:0;padding:3px 12px 3px 116px;position:relative;white-space:normal;min-height:26px}
   table.led td.wr{min-width:0}
   table.led td.nm,table.led td.op{padding-left:12px}
@@ -309,7 +311,10 @@ const COLS=[['no','社員番号'],['name','氏名'],['sex','性別'],['blood','�
 // 押すとコピーする札。v＝コピーする文字、l＝「○○ をコピーしました」の名前
 const cp=(v,l,mono)=>v?`<span class="cp${mono?' mono':''}" data-v="${esc(v)}" data-n="${esc(l)}">${esc(v)}</span>`:'';
 // 健康保険は「記号 番号」（例：東こいね 66）。空白で分かれていれば、記号と番号を別々にコピーできるように出す
-const kenpoH=v=>{const a=S(v).split(/[\s　]+/);return a.length===2?'<span class="sub">'+cp(a[0],'健康保険の記号')+'</span> '+cp(a[1],'健康保険の番号',true):cp(v,'健康保険の番号',true)};
+// 記号はみんな同じなので、表では見出しに 1 回だけ出す（iller 12/14「全員についてなくてもいい」）。違う記号の人と、スマホの幅のカードでは行にも出す
+const kenpoSplit=v=>{const a=S(v).split(/[\s　]+/);return a.length===2?a:null};
+function commonKigo(){const c={};items.forEach(p=>{const a=kenpoSplit(p.kenpo);if(a)c[a[0]]=(c[a[0]]||0)+1});return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||''}
+const kenpoH=(v,kg)=>{const a=kenpoSplit(v);return a?`<span class="sub kg${a[0]===kg?' same':''}">`+cp(a[0],'健康保険の記号')+' </span>'+cp(a[1],'健康保険の番号',true):cp(v,'健康保険の番号',true)};
 const telH=(t,l)=>!t?'':TOUCH?`<a class="tel" href="tel:${esc(t.replace(/[^0-9+]/g,''))}">${esc(t)}</a>`:cp(t,l,true);
 function hay(p){return [p.name,p.kana,p.no,p.dept,p.sex,p.join,ymd(p.join),p.birth,ymd(p.birth),p.zip,p.addr,p.tel.join(' '),p.blood,p.emg.map(x=>x.r+x.n+x.t).join(' '),p.nenkin,p.koyo,p.kenpo,p.fuyo.map(x=>x.r+x.n+x.b+ymd(x.b)).join(' ')].join(' ').toLowerCase()}
 function render(){
@@ -317,9 +322,10 @@ function render(){
   const hit=items.map((p,i)=>({p,i})).filter(({p})=>{if(!q)return true;const h=hay(p);return h.includes(q)||h.replace(/[\s　-]/g,'').includes(qs)});
   if(!hit.length){$('list').innerHTML=`<div class="empty">${items.length?'見つかりません':'まだ何もありません'}</div>`;return}
   if(!sort.col)hit.sort(baseOrder);
-  else{const kf=p=>sort.col==='name'?(p.kana||p.name):sort.col==='no'?(p.no?p.no.padStart(8,'0'):''):String(p[sort.col]||'');
+  else{const kf=p=>sort.col==='name'?(p.kana||p.name):sort.col==='no'?(p.no?p.no.padStart(8,'0'):''):sort.col==='kenpo'?(p.kenpo?(kenpoSplit(p.kenpo)||['',p.kenpo])[1].padStart(8,'0'):''):String(p[sort.col]||'');
     hit.sort((x,y)=>{const a=kf(x.p),b=kf(y.p);if(!a!==!b)return a?-1:1;const c=a.localeCompare(b,'ja')||x.i-y.i;return sort.asc?c:-c})}
-  let h='<div class="tw"><table class="led"><thead><tr>'+COLS.map(c=>c[0]?`<th data-sort="${c[0]}">${c[1]}<span class="ar">${sort.col===c[0]?(sort.asc?'▲':'▼'):''}</span></th>`:`<th class="nosort${c[1]==='緊急連絡先'?' emg':''}">${c[1]}</th>`).join('')+'<th class="nosort"></th></tr></thead><tbody>';
+  const kg=commonKigo();
+  let h='<div class="tw"><table class="led"><thead><tr>'+COLS.map(c=>c[0]?`<th data-sort="${c[0]}">${c[1]}${c[0]==='kenpo'&&kg?' '+cp(kg,'健康保険の記号'):''}<span class="ar">${sort.col===c[0]?(sort.asc?'▲':'▼'):''}</span></th>`:`<th class="nosort${c[1]==='緊急連絡先'?' emg':''}">${c[1]}</th>`).join('')+'<th class="nosort"></th></tr></thead><tbody>';
   hit.forEach(({p})=>{
     const yj=years(p.join), yb=years(p.birth);
     const emg=p.emg.map(x=>telH(x.t,'緊急連絡先の電話')+(x.t&&(x.r||x.n)?' &nbsp;':'')+(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'緊急連絡先の氏名')).join('<br>');   // 電話番号が先（iller 12/14）
@@ -336,7 +342,7 @@ function render(){
       +`<td data-l="入社">${cp(ymd(p.join),'入社',true)}${yj!=null?` <span class="sub">${yj<1?'1 年未満':yj+' 年'}</span>`:''}</td>`
       +`<td data-l="基礎年金番号">${cp(p.nenkin,'基礎年金番号',true)}</td>`
       +`<td data-l="雇用保険">${cp(p.koyo,'雇用保険の番号',true)}</td>`
-      +`<td data-l="健康保険">${kenpoH(p.kenpo)}</td>`
+      +`<td data-l="健康保険">${kenpoH(p.kenpo,kg)}</td>`
       +`<td data-l="扶養家族">${fuyo}</td>`
       +`<td class="op"><a class="ed" data-act="edit">編集</a></td></tr>`;
   });
@@ -344,6 +350,7 @@ function render(){
 }
 $('q').oninput=e=>{filter.q=e.target.value;render()};
 $('list').onclick=e=>{
+  const hc=e.target.closest('th .cp');if(hc){copy(hc.dataset.v,hc.dataset.n);return}
   const thh=e.target.closest('th[data-sort]');
   if(thh){const c=thh.dataset.sort;if(sort.col===c){if(sort.asc)sort.asc=false;else sort={col:'',asc:true}}else sort={col:c,asc:true};render();return}
   const tr=e.target.closest('tr[data-id]');if(!tr)return;
