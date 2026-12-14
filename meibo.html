@@ -99,7 +99,8 @@ menu button:hover{background:var(--soft)}
   .tw{border:0;background:transparent;overflow:visible}
   table.led,table.led tbody,table.led tr,table.led td{display:block;width:100%}
   table.led thead{display:none}
-  table.led tr{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;padding:6px 0}
+  table.led tr{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;padding:6px 0;display:flex;flex-direction:column}
+  table.led td.nm{order:-1}
   table.led td{border:0;padding:3px 12px 3px 116px;position:relative;white-space:normal;min-height:26px}
   table.led td.wr{min-width:0}
   table.led td.nm,table.led td.op{padding-left:12px}
@@ -303,7 +304,8 @@ addEventListener('focus',maybeRefresh);document.addEventListener('visibilitychan
 addEventListener('beforeunload',e=>{if(busy||failedOp){e.preventDefault();e.returnValue=''}});
 
 // ---- 表 ----
-const COLS=[['name','氏名'],['no','社員番号'],['sex','性別'],['join','入社'],['birth','生年月日'],['addr','住所'],['','電話'],['blood','血液型'],['','緊急連絡先'],['nenkin','基礎年金番号'],['koyo','雇用保険'],['kenpo','健康保険'],['','扶養家族']];
+// 列の並び（iller 12/14）：社員番号・氏名・血液型・生年月日・緊急連絡先・住所・電話、あとは元の順
+const COLS=[['no','社員番号'],['name','氏名'],['blood','血液型'],['birth','生年月日'],['','緊急連絡先'],['addr','住所'],['','電話'],['sex','性別'],['join','入社'],['nenkin','基礎年金番号'],['koyo','雇用保険'],['kenpo','健康保険'],['','扶養家族']];
 // 押すとコピーする札。v＝コピーする文字、l＝「○○ をコピーしました」の名前
 const cp=(v,l,mono)=>v?`<span class="cp${mono?' mono':''}" data-v="${esc(v)}" data-n="${esc(l)}">${esc(v)}</span>`:'';
 const telH=(t,l)=>!t?'':TOUCH?`<a class="tel" href="tel:${esc(t.replace(/[^0-9+]/g,''))}">${esc(t)}</a>`:cp(t,l,true);
@@ -321,15 +323,15 @@ function render(){
     const emg=p.emg.map(x=>(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'緊急連絡先の氏名')+(x.n&&x.t?' ':'')+telH(x.t,'緊急連絡先の電話')).join('<br>');
     const fuyo=p.fuyo.map(x=>(x.r?`<span class="rel">${esc(x.r)}</span>`:'')+cp(x.n,'扶養家族の氏名')+(x.b?' '+cp(ymd(x.b),'扶養家族の生年月日')+(years(x.b)!=null?` <span class="sub">${years(x.b)} 歳</span>`:''):'')).join('<br>');
     h+=`<tr data-id="${esc(p.id)}">`
-      +`<td class="nm">${cp(p.name,'氏名')}${p.kana?'<br><span class="sub">'+cp(p.kana,'フリガナ')+'</span>':''}</td>`
       +`<td data-l="社員番号">${cp(p.no,'社員番号',true)}</td>`
-      +`<td data-l="性別">${cp(p.sex,'性別')}</td>`
-      +`<td data-l="入社">${cp(ymd(p.join),'入社')}${yj!=null?` <span class="sub">${yj<1?'1 年未満':yj+' 年'}</span>`:''}</td>`
+      +`<td class="nm">${cp(p.name,'氏名')}${p.kana?'<br><span class="sub">'+cp(p.kana,'フリガナ')+'</span>':''}</td>`
+      +`<td data-l="血液型">${cp(p.blood,'血液型')}</td>`
       +`<td data-l="生年月日">${cp(ymd(p.birth),'生年月日')}${yb!=null?` <span class="sub">${yb} 歳</span>`:''}</td>`
+      +`<td data-l="緊急連絡先">${emg}</td>`
       +`<td class="wr" data-l="住所">${p.zip?'<span class="sub">〒</span>'+cp(p.zip,'郵便番号',true)+' ':''}${cp(p.addr,'住所')}</td>`
       +`<td data-l="電話">${p.tel.map(t=>telH(t,'電話')).join('<br>')}</td>`
-      +`<td data-l="血液型">${cp(p.blood,'血液型')}</td>`
-      +`<td data-l="緊急連絡先">${emg}</td>`
+      +`<td data-l="性別">${cp(p.sex,'性別')}</td>`
+      +`<td data-l="入社">${cp(ymd(p.join),'入社')}${yj!=null?` <span class="sub">${yj<1?'1 年未満':yj+' 年'}</span>`:''}</td>`
       +`<td data-l="基礎年金番号">${cp(p.nenkin,'基礎年金番号',true)}</td>`
       +`<td data-l="雇用保険">${cp(p.koyo,'雇用保険の番号',true)}</td>`
       +`<td data-l="健康保険">${cp(p.kenpo,'健康保険の番号',true)}</td>`
