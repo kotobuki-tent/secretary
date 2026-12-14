@@ -59,8 +59,9 @@ table.led tr:hover td[data-l="緊急連絡先"]{background:#fae8e8}
 .cp.mono{font-family:var(--mono);font-size:13px}
 .cp:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .kg.same{display:none}
-/* 見出しの記号は、続柄と同じ小さい札で（iller 12/14） */
-table.led th .kgh{margin:0 0 0 6px;padding:0 6px;background:#fff;border-radius:3px;font-size:11px;font-weight:400;line-height:17px;vertical-align:1px}
+/* 見出しの記号は、続柄と同じ小さい札で、「健康保険」の下の段に置く＝列を数字の幅まで狭くする（iller 12/14） */
+table.led th{vertical-align:middle}
+table.led th .kgh{margin:2px 0 0 -1px;padding:0 5px;background:#fff;border-radius:3px;font-size:11px;font-weight:400;line-height:16px}
 a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim)}
 a.ed{color:#2b6;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 a.ed:hover{text-decoration:underline}
@@ -335,7 +336,7 @@ function render(){
   else{const kf=p=>sort.col==='name'?(p.kana||p.name):sort.col==='no'?(p.no?p.no.padStart(8,'0'):''):sort.col==='kenpo'?(p.kenpo?(kenpoSplit(p.kenpo)||['',p.kenpo])[1].padStart(8,'0'):''):String(p[sort.col]||'');
     hit.sort((x,y)=>{const a=kf(x.p),b=kf(y.p);if(!a!==!b)return a?-1:1;const c=a.localeCompare(b,'ja')||x.i-y.i;return sort.asc?c:-c})}
   const kg=commonKigo();
-  let h='<div class="tw"><table class="led"><thead><tr>'+COLS.map(c=>c[0]?`<th data-sort="${c[0]}"${c[0]==='no'?' class="cno"':c[0]==='name'?' class="cnm"':''}>${c[1]}${c[0]==='kenpo'&&kg?`<span class="cp kgh" data-v="${esc(kg)}" data-n="健康保険の記号">${esc(kg)}</span>`:''}<span class="ar">${sort.col===c[0]?(sort.asc?'▲':'▼'):''}</span></th>`:`<th class="nosort${c[1]==='緊急連絡先'?' emg':''}">${c[1]}</th>`).join('')+'<th class="nosort"></th></tr></thead><tbody>';
+  let h='<div class="tw"><table class="led"><thead><tr>'+COLS.map(c=>c[0]?`<th data-sort="${c[0]}"${c[0]==='no'?' class="cno"':c[0]==='name'?' class="cnm"':''}>${c[1]}<span class="ar">${sort.col===c[0]?(sort.asc?'▲':'▼'):''}</span>${c[0]==='kenpo'&&kg?`<br><span class="cp kgh" data-v="${esc(kg)}" data-n="健康保険の記号">${esc(kg)}</span>`:''}</th>`:`<th class="nosort${c[1]==='緊急連絡先'?' emg':''}">${c[1]}</th>`).join('')+'<th class="nosort"></th></tr></thead><tbody>';
   hit.forEach(({p})=>{
     const yj=years(p.join), yb=years(p.birth);
     const emg=p.emg.map(x=>'<div>'+telH(x.t,'緊急連絡先の電話')+(x.r||x.n?` <span class="l2">${x.r?`<span class="rel">${esc(x.r)}</span>`:''}${cp(x.n,'緊急連絡先の氏名')}</span>`:'')+'</div>').join('');   // 電話番号が先（iller 12/14）
