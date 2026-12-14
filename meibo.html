@@ -98,6 +98,11 @@ menu button:hover{background:var(--soft)}
   #list{flex:1;min-height:0;display:flex;flex-direction:column}
   .tw{flex:0 1 auto;min-height:0;overflow:auto}
   table.led th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+  /* 項目名は全部まん中。性別・血液型・健康保険は中身もまん中（iller 12/15） */
+  table.led th{text-align:center}
+  table.led th .ar:empty{display:none}
+  table.led th .kgh{margin-left:0}
+  table.led td[data-l="性別"],table.led td[data-l="血液型"],table.led td[data-l="健康保険"]{text-align:center}
   /* 1 画面に収める工夫（iller 12/14）：歳・勤続年・郵便番号・緊急連絡先の名前は 2 段目へ。横に動かしても社員番号と氏名は左に残す */
   .l2{display:block}
   table.led .cno{position:sticky;left:0;width:62px;min-width:62px;max-width:62px;box-sizing:border-box}
