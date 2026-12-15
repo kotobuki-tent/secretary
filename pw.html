@@ -42,7 +42,6 @@ header.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px sol
 .barin{max-width:none;margin:0;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .barin h1{display:none}
 .barin h1 span.mk{width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:inline-grid;place-items:center;font-size:14px}
-#q{flex:0 1 320px;min-width:160px}
 .state{font-size:13px;color:var(--dim);white-space:nowrap;margin-left:auto}
 .state.bad{color:var(--warn);font-weight:600;cursor:pointer;text-decoration:underline}
 main{max-width:none;margin:0;padding:10px 12px 60px}
@@ -92,7 +91,6 @@ menu button:hover{background:var(--soft)}
 
 <header class="bar"><div class="barin">
   <h1>PW管理</h1>
-  <input type="search" id="q" placeholder="検索" autocomplete="off">
   <span class="state" id="state">読み込み中…</span>
   <button class="pri" id="btnAdd" disabled>追加</button>
   <button id="btnReload">更新</button>
@@ -281,7 +279,6 @@ function render(){
   });
   $('list').innerHTML=h+'</tbody></table></div>';
 }
-$('q').oninput=e=>{filter.q=e.target.value;render()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter.cat=b.dataset.cat;render()};
 $('list').onclick=e=>{
   const thh=e.target.closest('th[data-sort]');
@@ -402,8 +399,7 @@ function build(){
 $('impGo').onclick=async()=>{const list=build();if(!list.length)return;const repl=$('impReplace').checked;if(repl&&!confirm('今ある '+items.length+' 件を全部消して、'+list.length+' 件に入れ替えます。よろしいですか？'))return;closeImport();if(await commit({t:repl?'replace':'import',items:list}))toast(list.length+' 件を取り込みました')};
 
 document.querySelectorAll('.bg').forEach(b=>b.addEventListener('mousedown',e=>{if(e.target===b){if(b.id==='dlgEdit')closeEdit();else closeImport()}}));
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('dlgEdit').classList.contains('hidden'))closeEdit();else if(!$('dlgImp').classList.contains('hidden'))closeImport()}
-  if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('dlgEdit').classList.contains('hidden'))closeEdit();else if(!$('dlgImp').classList.contains('hidden'))closeImport()}});
 
 if(!(window.crypto&&crypto.subtle)){setState('このブラウザでは開けません（Chrome か Edge の新しい版で開く）',true);$('list').innerHTML=''}
 else if((KEY&&DK)||(OLD_KEY&&OLD_DK))load();
