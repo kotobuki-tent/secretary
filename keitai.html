@@ -35,7 +35,11 @@ tr.chg td{background:#fffbea}
   td{border:0;display:flex;align-items:center}td::before{content:attr(data-l);flex:0 0 124px;color:var(--dim);font-size:13px;padding-left:10px}
   td.no,td.tel,td.pin,td.user,td.acc{width:auto}td.no input,td.pin input{text-align:left}
 }
+/* 台帳（daicho.html）の中で開いた時：タブが左上に重なるので、その後ろの白い帯と線を持つ（iller 12/15） */
+.emb body{padding-top:48px}
+.emb body::before{content:'';position:fixed;top:0;left:0;right:0;height:47px;background:#fff;border-bottom:1px solid #ddd;z-index:1}
 </style>
+<script>if(self!==top)document.documentElement.classList.add('emb')</script>
 </head>
 <body>
 <div class="wrap">

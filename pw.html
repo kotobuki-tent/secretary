@@ -85,7 +85,15 @@ table.map select{padding:4px 6px;font-size:12.5px}
 menu{position:absolute;right:12px;top:44px;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid #bbb;border-radius:4px;min-width:120px;z-index:10}
 menu button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:3px;font-weight:400}
 menu button:hover{background:var(--soft)}
+/* 台帳（daicho.html）の中で開いた時：タブ（名簿・携帯・PW）が左上に重なるので、このバーをタブと同じ段にする（iller 12/15）。幅が狭い時はタブの下の段 */
+.emb .barin{height:47px;box-sizing:border-box;padding-top:0;padding-bottom:0;padding-left:230px;flex-wrap:nowrap}
+.emb menu{top:42px}
+@media(max-width:560px){
+  .emb .barin{height:auto;padding:47px 12px 8px;flex-wrap:wrap}
+  .emb menu{top:89px}
+}
 </style>
+<script>if(self!==top)document.documentElement.classList.add('emb')</script>
 </head>
 <body>
 
